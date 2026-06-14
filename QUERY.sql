@@ -13,50 +13,48 @@ DROP TABLE IF EXISTS Users;
 -- =========================================================================
 -- 1. CREATE USERS TABLE
 -- =========================================================================
-CREATE TABLE Users (
-    user_id TYPE,
-    full_name TYPE,
-    email TYPE,
-    role TYPE,
-    phone_number TYPE,
-    
-    -- Write your constraint to make 'user_id' the Primary Key
-    -- Write your constraint to ensure 'email' values are never duplicated
-    -- Write your check constraint to restrict 'role' to specific allowed strings
+create table Users (
+  user_id int primary key,
+  full_name varchar(100) unique,
+  email varchar(50),
+  role varchar(50),
+  phone_number varchar(20),
+
+  check (role in ('Ticket Manager', 'Football Fan'))
 );
 
 -- =========================================================================
 -- 2. CREATE MATCHES TABLE
 -- =========================================================================
 CREATE TABLE Matches (
-    match_id TYPE,
-    fixture TYPE,
-    tournament_category TYPE,
-    base_ticket_price TYPE,
-    match_status TYPE,
-    
-    -- Write your constraint to make 'match_id' the Primary Key
-    -- Write your check constraint to prevent negative ticket prices
-    -- Write your check constraint to restrict 'match_status' values
+match_id INT primary key,
+    fixture VARCHAR(100),
+    tournament_category VARCHAR(50),
+    base_ticket_price DECIMAL(10,2),
+    match_status VARCHAR(20),
+
+  check (base_ticket_price >=0),
+  check (match_status in ('Available', 'Selling Fast', 'Sold Out','Postponed'  ))
+  
 );
 
 -- =========================================================================
 -- 3. CREATE BOOKINGS TABLE
 -- =========================================================================
-CREATE TABLE Bookings (
-    booking_id TYPE,
-    user_id TYPE,
-    match_id TYPE,
-    seat_number TYPE,
-    payment_status TYPE,
-    total_cost TYPE,
-    
-    -- Write your constraint to make 'booking_id' the Primary Key
-    -- Write your Foreign Key constraint linking 'user_id' to the Users table
-    -- Write your Foreign Key constraint linking 'match_id' to the Matches table
-    -- Write your check constraint to ensure 'total_cost' is non-negative
-    -- Write your check constraint to restrict 'payment_status' values
-);
+create table Bookings(
+  booking_id INT PRIMARY KEY,
+    user_id INT,
+    match_id INT,
+    seat_number VARCHAR(20),
+    payment_status VARCHAR(50),
+    total_cost DECIMAL(10,2),
+
+  foreign key (user_id) references users(user_id),
+  foreign key (match_id) references matches(match_id),
+  check (total_cost >=0),
+
+  CHECK (payment_status IN ('Pending', 'Confirmed', 'Cancelled', 'Refunded'))
+)
 
 
 -- =========================================================================
